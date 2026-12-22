@@ -3,7 +3,7 @@
 import shlex
 import sys
 
-from graph import topological_order
+from graph import ancestors, shortest_path, topological_order
 from repository import Repository, RepositoryError
 
 PROMPT = "mini-git> "
@@ -57,6 +57,22 @@ def cmd_log(repo, args):
     return format_log(repo, [repo.store.get(commit_hash) for commit_hash in topological_order(repo.store.commits)])
 
 
+def cmd_path(repo, args):
+    """PATH <commit1> <commit2>"""
+    start, goal = (repo.store.get(commit_hash).hash for commit_hash in args)
+    path = shortest_path(repo.store.commits, start, goal)
+    return "No path" if path is None else "Path: " + " -> ".join(path)
+
+
+def cmd_ancestors(repo, args):
+    """ANCESTORS <commit_hash>"""
+    start = repo.store.get(args[0])
+    hashes = ancestors(repo.store.commits, start.hash)
+    if not hashes:
+        return "No ancestors."
+    return "\n".join(["Ancestors:"] + [f"- {h}: {repo.store.get(h).message}" for h in hashes])
+
+
 def cmd_search(repo, args):
     """SEARCH <keyword> 또는 SEARCH --author=<name>"""
     option, _, value = args[0].partition("=")
@@ -80,6 +96,8 @@ COMMANDS = {
     "SWITCH": (cmd_switch, (1,)),
     "COMMIT": (cmd_commit, (1,)),
     "LOG": (cmd_log, (0,)),
+    "PATH": (cmd_path, (2,)),
+    "ANCESTORS": (cmd_ancestors, (1,)),
     "SEARCH": (cmd_search, (1,)),
 }
 
