@@ -85,6 +85,7 @@ Found 2 commits:
 | `ANCESTORS <commit_hash>` | 부모 방향으로 닿는 모든 커밋 |
 | `SEARCH <keyword>` | 메시지에 그 낱말이 든 커밋 |
 | `SEARCH --author=<name>` | 그 작성자의 커밋 |
+| `MERGE <branch_name>` (보너스) | 두 브랜치의 끝 커밋을 부모로 갖는 커밋을 만든다. 합칠 것이 없으면 `Nothing to merge.` |
 
 ### 에러
 
@@ -128,6 +129,8 @@ Found 2 commits:
 
 **정렬 — 병합 정렬.** 평균과 최악이 모두 O(n log n)이고 안정 정렬이다. 비교할 값을 꺼내는 `key` 함수만 바꿔 날짜순과 작성자순을 처리한다. 둘 다 오름차순이고, 동률은 만든 순서다. 합칠 때 새 목록이 필요해 메모리를 O(n) 더 쓴다.
 
+**merge.** 현재 브랜치의 끝 커밋을 첫째 부모, 대상 브랜치의 끝 커밋을 둘째 부모로 적는다. 대상이 이미 현재 브랜치의 조상이거나 한쪽에 커밋이 없으면 만들지 않는다. 진짜 Git은 현재 브랜치가 대상의 조상일 때 커밋 없이 이름표만 옮기지만(fast-forward), 여기서는 부모가 둘인 커밋을 늘 만든다. merge가 생기면 최단 경로가 여럿일 수 있어 사전순 규칙이 화면에서 드러난다.
+
 ## 확장 질문
 
 ### 커밋이 10배로 늘면
@@ -159,3 +162,4 @@ Found 2 commits:
 | 최단 경로, `No path`, 사전순, 조상 전부 | `test_graph.py` | `logs/step_5_path.txt` |
 | 날짜·작성자 정렬, 동률 순서 | `test_sorting.py` | `logs/step_6_sort.txt` |
 | 에러 문구, 전체 흐름 | `test_main.py` | `logs/step_7_errors.txt` |
+| 부모가 둘인 커밋, 같은 길이 경로 중 사전순 | `test_repository.py` · `test_main.py` | `logs/step_8_merge.txt` |

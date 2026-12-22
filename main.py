@@ -45,6 +45,14 @@ def cmd_commit(repo, args):
     return f"[{repo.head} {commit.hash}] {commit.message}"
 
 
+def cmd_merge(repo, args):
+    """MERGE <branch_name>"""
+    commit = repo.merge(args[0])
+    if commit is None:
+        return "Nothing to merge."
+    return f"[{repo.head} {commit.hash}] {commit.message}\nParents: {', '.join(commit.parents)}"
+
+
 def format_log(repo, commits):
     """커밋 목록을 LOG 형식으로 만든다."""
     # 커밋에 브랜치 칸을 두지 않고, 브랜치가 지금 가리키는 커밋에만 이름을 붙인다.
@@ -107,6 +115,7 @@ COMMANDS = {
     "BRANCH": (cmd_branch, (1,)),
     "SWITCH": (cmd_switch, (1,)),
     "COMMIT": (cmd_commit, (1,)),
+    "MERGE": (cmd_merge, (1,)),
     "LOG": (cmd_log, (0, 1)),
     "PATH": (cmd_path, (2,)),
     "ANCESTORS": (cmd_ancestors, (1,)),

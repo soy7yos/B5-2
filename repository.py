@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from graph import ancestors
 from inverted_index import InvertedIndex
 
 
@@ -92,6 +93,16 @@ class Repository:
         """현재 커밋을 부모로 새 커밋을 만들고, 현재 브랜치가 그 커밋을 가리키게 한다."""
         parent = self.head_commit()
         return self._add_commit(message, [] if parent is None else [parent])
+
+    def merge(self, name):
+        """현재 브랜치와 name의 끝 커밋을 부모로 둘 다 갖는 커밋을 만든다. 합칠 것이 없으면 None."""
+        current, target = self.head_commit(), self.branch_tip(name)
+        # 이미 품고 있는 커밋을 또 부모로 적으면 연결만 겹치므로 만들지 않는다. 한쪽이 비어 있어도 부모 둘을 채울 수 없다.
+        if current is None or target is None:
+            return None
+        if target == current or target in ancestors(self.store.commits, current):
+            return None
+        return self._add_commit(f"Merge {name} into {self.head}", [current, target])
 
     def _add_commit(self, message, parents):
         """커밋 저장, 역색인 갱신, 브랜치 이동을 한 번에 처리한다."""

@@ -2,6 +2,7 @@ import unittest
 from dataclasses import FrozenInstanceError
 from datetime import datetime
 
+from graph import ancestors
 from repository import CommitStore, Repository, RepositoryError
 
 
@@ -79,6 +80,31 @@ class RepositoryTest(unittest.TestCase):
         with self.assertRaisesRegex(RepositoryError, "Unknown branch: nope"):
             self.repo.switch("nope")
         self.assertEqual(self.repo.head, "main")
+
+    def test_merge_has_two_parents(self):
+        base = self.repo.commit("base")
+        self.repo.create_branch("feature")
+        left = self.repo.commit("left")
+        self.repo.switch("feature")
+        right = self.repo.commit("right")
+        self.repo.switch("main")
+        merged = self.repo.merge("feature")
+        self.assertEqual(merged.parents, (left.hash, right.hash))
+        self.assertEqual(self.repo.branches, {"main": merged.hash, "feature": right.hash})
+        self.assertEqual(self.repo.index.search_keyword("merge feature"), [merged.hash])
+        self.assertEqual(set(ancestors(self.repo.store.commits, merged.hash)), {base.hash, left.hash, right.hash})
+
+    def test_nothing_to_merge(self):
+        self.repo.create_branch("empty")
+        self.assertIsNone(self.repo.merge("empty"))
+        self.repo.commit("base")
+        self.repo.create_branch("old")
+        self.repo.commit("next")
+        for name in ("main", "old", "empty"):
+            self.assertIsNone(self.repo.merge(name))
+        self.assertEqual(len(self.repo.store.commits), 2)
+        with self.assertRaisesRegex(RepositoryError, "Unknown branch: nope"):
+            self.repo.merge("nope")
 
 
 if __name__ == "__main__":

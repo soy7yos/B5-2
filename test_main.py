@@ -50,6 +50,13 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(lines[1::2], ["b", "a", "c"])
         self.assertEqual(self.run_all("log --sort-by=date").splitlines()[1::2], ["a", "b", "c"])
 
+    def test_merge_and_tie_path(self):
+        self.run_all("init Alice", "commit base", "branch feature", "commit left", "switch feature", "commit right")
+        self.assertEqual(self.run_all("switch main", "merge feature"),
+                         "[main 000004] Merge feature into main\nParents: 000002, 000003")
+        self.assertEqual(self.run_all("path 000001 000004"), "Path: 000001 -> 000002 -> 000004")
+        self.assertEqual(self.run_all("merge feature"), "Nothing to merge.")
+
     def test_error_messages(self):
         self.assertEqual(self.run_all("log"), "Not initialized")
         self.run_all("init Alice")
