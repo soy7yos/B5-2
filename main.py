@@ -3,6 +3,7 @@
 import shlex
 import sys
 
+from graph import topological_order
 from repository import Repository, RepositoryError
 
 PROMPT = "mini-git> "
@@ -37,6 +38,25 @@ def cmd_commit(repo, args):
     return f"[{repo.head} {commit.hash}] {commit.message}"
 
 
+def format_log(repo, commits):
+    """커밋 목록을 LOG 형식으로 만든다."""
+    # 커밋에 브랜치 칸을 두지 않고, 브랜치가 지금 가리키는 커밋에만 이름을 붙인다.
+    names = {}
+    for branch, tip in repo.branches.items():
+        names.setdefault(tip, []).append(branch)
+    lines = []
+    for commit in commits:
+        label = f" [{', '.join(names[commit.hash])}]" if commit.hash in names else ""
+        lines.append(f"commit {commit.hash} ({commit.author}, {commit.timestamp:%Y-%m-%d %H:%M:%S}){label}")
+        lines.append(commit.message)
+    return "\n".join(lines) or "No commits."
+
+
+def cmd_log(repo, args):
+    """LOG"""
+    return format_log(repo, [repo.store.get(commit_hash) for commit_hash in topological_order(repo.store.commits)])
+
+
 def cmd_search(repo, args):
     """SEARCH <keyword> 또는 SEARCH --author=<name>"""
     option, _, value = args[0].partition("=")
@@ -59,6 +79,7 @@ COMMANDS = {
     "BRANCH": (cmd_branch, (1,)),
     "SWITCH": (cmd_switch, (1,)),
     "COMMIT": (cmd_commit, (1,)),
+    "LOG": (cmd_log, (0,)),
     "SEARCH": (cmd_search, (1,)),
 }
 
