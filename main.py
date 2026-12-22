@@ -1,0 +1,103 @@
+"""Mini Git CLI — 명령 한 줄을 읽어 나누고, 실행하고, 결과를 출력하는 일을 반복한다."""
+
+import shlex
+import sys
+
+from repository import Repository, RepositoryError
+
+PROMPT = "mini-git> "
+
+
+class CommandError(Exception):
+    """명령 형식이 틀렸을 때 보여 줄 오류 문구를 담는다."""
+
+
+def cmd_init(repo, args):
+    """INIT <user_name>"""
+    created = repo.init(args[0])
+    title = "Initialized repository." if created else "Repository already exists. Commits and branches are kept."
+    return f"{title}\nCurrent branch: {repo.head}\nCurrent user: {repo.user}"
+
+
+def cmd_branch(repo, args):
+    """BRANCH <branch_name>"""
+    repo.create_branch(args[0])
+    return f"Created branch: {args[0]}"
+
+
+def cmd_switch(repo, args):
+    """SWITCH <branch_name>"""
+    repo.switch(args[0])
+    return f"Switched to branch: {args[0]}"
+
+
+def cmd_commit(repo, args):
+    """COMMIT <message>"""
+    commit = repo.commit(args[0])
+    return f"[{repo.head} {commit.hash}] {commit.message}"
+
+
+# 명령 이름 -> (실행 함수, 받을 수 있는 인자 개수)
+COMMANDS = {
+    "INIT": (cmd_init, (1,)),
+    "BRANCH": (cmd_branch, (1,)),
+    "SWITCH": (cmd_switch, (1,)),
+    "COMMIT": (cmd_commit, (1,)),
+}
+
+
+def split_words(line):
+    """입력 한 줄을 낱말로 나눈다. 따옴표로 감싼 공백은 나누지 않는다."""
+    lexer = shlex.shlex(line, posix=True)
+    lexer.whitespace_split = True
+    # shlex.split은 '\'를 지운다. 메시지와 Windows 경로에 쓴 '\'가 그대로 남도록 특수 문자에서 뺀다.
+    lexer.escape = ""
+    lexer.commenters = ""
+    try:
+        return list(lexer)
+    except ValueError:  # 따옴표를 닫지 않음
+        raise CommandError("Invalid args") from None
+
+
+def execute(repo, line):
+    """명령 한 줄을 실행하고 화면에 낼 문자열을 돌려준다. 오류도 문자열로 돌려준다."""
+    try:
+        words = split_words(line)
+        if not words:
+            return ""
+        name, args = words[0], words[1:]
+        if name.upper() not in COMMANDS:
+            raise CommandError(f"Unknown command: {name}")
+        function, arg_counts = COMMANDS[name.upper()]
+        if len(args) not in arg_counts or not all(arg.strip() for arg in args):
+            raise CommandError("Invalid args")
+        if repo.head is None and function is not cmd_init:
+            raise CommandError("Not initialized")
+        return function(repo, args)
+    except (CommandError, RepositoryError) as error:
+        return str(error)
+
+
+def main():
+    """exit나 quit을 칠 때까지 입력 -> 실행 -> 출력을 반복한다."""
+    # 화면이나 입력이 처리하지 못하는 글자가 있어도 멈추지 않고 대체 글자로 바꾼다.
+    sys.stdin.reconfigure(errors="replace")
+    sys.stdout.reconfigure(errors="replace")
+    repo = Repository()
+    while True:
+        try:
+            line = input(PROMPT)
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not sys.stdin.isatty():
+            print(line)  # 파일로 넣은 명령은 화면에 안 보이므로 대신 찍는다
+        if line.strip().lower() in ("exit", "quit"):
+            break
+        output = execute(repo, line)
+        if output:
+            print(output)
+
+
+if __name__ == "__main__":
+    main()

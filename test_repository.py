@@ -2,7 +2,7 @@ import unittest
 from dataclasses import FrozenInstanceError
 from datetime import datetime
 
-from repository import CommitStore, RepositoryError
+from repository import CommitStore, Repository, RepositoryError
 
 
 class CommitStoreTest(unittest.TestCase):
@@ -39,6 +39,46 @@ class CommitStoreTest(unittest.TestCase):
         commit = self.store.add("first", "Alice")
         with self.assertRaises(FrozenInstanceError):
             commit.parents = (commit.hash,)
+
+
+class RepositoryTest(unittest.TestCase):
+    def setUp(self):
+        self.repo = Repository()
+        self.repo.init("Alice")
+
+    def test_init_sets_main_head_and_user(self):
+        self.assertEqual(self.repo.branches, {"main": None})
+        self.assertEqual(self.repo.head, "main")
+        self.assertEqual(self.repo.user, "Alice")
+
+    def test_init_again_changes_only_user(self):
+        first = self.repo.commit("first")
+        self.assertFalse(self.repo.init("Bob"))
+        second = self.repo.commit("second")
+        self.assertEqual((first.author, second.author), ("Alice", "Bob"))
+        self.assertEqual(second.parents, (first.hash,))
+
+    def test_commit_moves_only_current_branch(self):
+        first = self.repo.commit("first")
+        self.repo.create_branch("feature")
+        self.assertEqual(self.repo.head, "main")
+        self.repo.switch("feature")
+        second = self.repo.commit("second")
+        self.assertEqual(second.parents, (first.hash,))
+        self.assertEqual(self.repo.branches, {"main": first.hash, "feature": second.hash})
+
+    def test_branch_without_commit_makes_second_root(self):
+        self.repo.create_branch("empty")
+        self.repo.commit("root on main")
+        self.repo.switch("empty")
+        self.assertEqual(self.repo.commit("root on empty").parents, ())
+
+    def test_branch_errors(self):
+        with self.assertRaisesRegex(RepositoryError, "Branch already exists: main"):
+            self.repo.create_branch("main")
+        with self.assertRaisesRegex(RepositoryError, "Unknown branch: nope"):
+            self.repo.switch("nope")
+        self.assertEqual(self.repo.head, "main")
 
 
 if __name__ == "__main__":

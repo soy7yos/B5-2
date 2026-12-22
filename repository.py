@@ -1,4 +1,4 @@
-"""커밋을 저장하고 hash로 찾는다. 커밋은 부모만 기억하고, 그 연결이 모여 그래프가 된다."""
+"""커밋 저장소(CommitStore)와, 브랜치·HEAD·사용자를 관리하는 저장소(Repository)."""
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -42,3 +42,56 @@ class CommitStore:
         if commit_hash not in self.commits:
             raise RepositoryError(f"Unknown commit: {commit_hash}")
         return self.commits[commit_hash]
+
+
+class Repository:
+    """브랜치·HEAD·현재 사용자를 관리하고, 커밋은 CommitStore에 맡긴다."""
+
+    def __init__(self):
+        self.store = CommitStore()
+        self.branches = {}  # 브랜치 이름 -> 가리키는 커밋 hash (커밋이 없으면 None)
+        self.head = None  # 커밋 hash가 아니라 현재 브랜치 이름
+        self.user = None
+
+    def init(self, user_name):
+        """저장소를 준비한다. 새로 만들었으면 True, 이미 있어서 사용자만 바꿨으면 False."""
+        self.user = user_name
+        # 작성자를 바꾸는 명령이 INIT뿐이라, 다시 실행하면 커밋을 지우지 않고 사용자만 바꾼다.
+        if self.head is not None:
+            return False
+        self.branches["main"] = None
+        self.head = "main"
+        return True
+
+    def head_commit(self):
+        """현재 브랜치가 가리키는 커밋 hash. 커밋이 없으면 None."""
+        return self.branches[self.head]
+
+    def branch_tip(self, name):
+        """브랜치가 가리키는 커밋 hash. 없는 브랜치면 RepositoryError."""
+        if name not in self.branches:
+            raise RepositoryError(f"Unknown branch: {name}")
+        return self.branches[name]
+
+    def create_branch(self, name):
+        """현재 커밋을 가리키는 새 브랜치를 만든다. HEAD는 옮기지 않는다."""
+        if name in self.branches:
+            raise RepositoryError(f"Branch already exists: {name}")
+        # 커밋이 없어도 허용한다. 두 브랜치가 각각 첫 커밋을 가지면 서로 이어지지 않은 커밋도 만들 수 있다.
+        self.branches[name] = self.head_commit()
+
+    def switch(self, name):
+        """HEAD를 지정한 브랜치로 옮긴다."""
+        self.branch_tip(name)
+        self.head = name
+
+    def commit(self, message):
+        """현재 커밋을 부모로 새 커밋을 만들고, 현재 브랜치가 그 커밋을 가리키게 한다."""
+        parent = self.head_commit()
+        return self._add_commit(message, [] if parent is None else [parent])
+
+    def _add_commit(self, message, parents):
+        """커밋 저장과 브랜치 이동을 한 번에 처리한다."""
+        commit = self.store.add(message, self.user, parents)
+        self.branches[self.head] = commit.hash
+        return commit
