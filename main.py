@@ -37,12 +37,29 @@ def cmd_commit(repo, args):
     return f"[{repo.head} {commit.hash}] {commit.message}"
 
 
+def cmd_search(repo, args):
+    """SEARCH <keyword> 또는 SEARCH --author=<name>"""
+    option, _, value = args[0].partition("=")
+    if option.lower() == "--author" and value.strip():
+        hashes = repo.index.search_author(value)
+    elif args[0].startswith("--"):
+        raise CommandError("Invalid args")
+    else:
+        hashes = repo.index.search_keyword(args[0])
+    if not hashes:
+        return "Found 0 commits."
+    lines = [f"Found {len(hashes)} commit{'s' if len(hashes) > 1 else ''}:"]
+    lines += [f"- {commit_hash}: {repo.store.get(commit_hash).message}" for commit_hash in hashes]
+    return "\n".join(lines)
+
+
 # 명령 이름 -> (실행 함수, 받을 수 있는 인자 개수)
 COMMANDS = {
     "INIT": (cmd_init, (1,)),
     "BRANCH": (cmd_branch, (1,)),
     "SWITCH": (cmd_switch, (1,)),
     "COMMIT": (cmd_commit, (1,)),
+    "SEARCH": (cmd_search, (1,)),
 }
 
 

@@ -1,0 +1,60 @@
+$ python -m unittest -v
+test_author (test_inverted_index.InvertedIndexTest.test_author) ... ok
+test_found_right_after_commit (test_inverted_index.InvertedIndexTest.test_found_right_after_commit) ... ok
+test_keyword_ignores_case (test_inverted_index.InvertedIndexTest.test_keyword_ignores_case) ... ok
+test_repeated_word_is_listed_once (test_inverted_index.InvertedIndexTest.test_repeated_word_is_listed_once) ... ok
+test_result_is_a_copy (test_inverted_index.InvertedIndexTest.test_result_is_a_copy) ... ok
+test_several_words_must_all_match (test_inverted_index.InvertedIndexTest.test_several_words_must_all_match) ... ok
+test_whole_word_only (test_inverted_index.InvertedIndexTest.test_whole_word_only) ... ok
+test_commit_has_five_fields (test_repository.CommitStoreTest.test_commit_has_five_fields) ... ok
+test_hashes_are_unique (test_repository.CommitStoreTest.test_hashes_are_unique) ... ok
+test_parent_link_and_lookup (test_repository.CommitStoreTest.test_parent_link_and_lookup) ... ok
+test_parents_cannot_change (test_repository.CommitStoreTest.test_parents_cannot_change) ... ok
+test_unknown_commit (test_repository.CommitStoreTest.test_unknown_commit) ... ok
+test_unknown_parent_is_not_saved (test_repository.CommitStoreTest.test_unknown_parent_is_not_saved) ... ok
+test_branch_errors (test_repository.RepositoryTest.test_branch_errors) ... ok
+test_branch_without_commit_makes_second_root (test_repository.RepositoryTest.test_branch_without_commit_makes_second_root) ... ok
+test_commit_moves_only_current_branch (test_repository.RepositoryTest.test_commit_moves_only_current_branch) ... ok
+test_init_again_changes_only_user (test_repository.RepositoryTest.test_init_again_changes_only_user) ... ok
+test_init_sets_main_head_and_user (test_repository.RepositoryTest.test_init_sets_main_head_and_user) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.003s
+
+OK
+
+$ python main.py
+mini-git> init "Alice"
+Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> commit "Initial commit"
+[main 000001] Initial commit
+mini-git> branch feature
+Created branch: feature
+mini-git> switch feature
+Switched to branch: feature
+mini-git> commit "Add login feature"
+[feature 000002] Add login feature
+mini-git> init "Bob"
+Repository already exists. Commits and branches are kept.
+Current branch: feature
+Current user: Bob
+mini-git> switch main
+Switched to branch: main
+mini-git> commit "Add payment feature"
+[main 000003] Add payment feature
+mini-git> search login
+Found 1 commit:
+- 000002: Add login feature
+mini-git> search "feature add"
+Found 2 commits:
+- 000002: Add login feature
+- 000003: Add payment feature
+mini-git> search log
+Found 0 commits.
+mini-git> search --author=Bob
+Found 1 commit:
+- 000003: Add payment feature
+mini-git> exit
+

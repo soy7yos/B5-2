@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from inverted_index import InvertedIndex
+
 
 class RepositoryError(Exception):
     """사용자에게 그대로 보여 줄 오류 문구를 담는다."""
@@ -49,6 +51,7 @@ class Repository:
 
     def __init__(self):
         self.store = CommitStore()
+        self.index = InvertedIndex()
         self.branches = {}  # 브랜치 이름 -> 가리키는 커밋 hash (커밋이 없으면 None)
         self.head = None  # 커밋 hash가 아니라 현재 브랜치 이름
         self.user = None
@@ -91,7 +94,9 @@ class Repository:
         return self._add_commit(message, [] if parent is None else [parent])
 
     def _add_commit(self, message, parents):
-        """커밋 저장과 브랜치 이동을 한 번에 처리한다."""
+        """커밋 저장, 역색인 갱신, 브랜치 이동을 한 번에 처리한다."""
         commit = self.store.add(message, self.user, parents)
+        # 검색할 때 한꺼번에 만들지 않고 커밋할 때마다 올린다. 그래야 커밋 직후의 검색에도 바로 나온다.
+        self.index.add(commit)
         self.branches[self.head] = commit.hash
         return commit
