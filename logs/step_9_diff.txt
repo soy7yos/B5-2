@@ -1,0 +1,71 @@
+$ python -m unittest -v
+test_diff_works_before_init (test_diff.DiffCommandTest.test_diff_works_before_init) ... ok
+test_added_removed_common (test_diff.DiffLinesTest.test_added_removed_common) ... ok
+test_both_files_can_be_rebuilt (test_diff.DiffLinesTest.test_both_files_can_be_rebuilt) ... ok
+test_empty_sides (test_diff.DiffLinesTest.test_empty_sides) ... ok
+test_line_inserted_at_top (test_diff.DiffLinesTest.test_line_inserted_at_top) ... ok
+test_all_ancestors_once (test_graph.AncestorsTest.test_all_ancestors_once) ... ok
+test_root_has_none (test_graph.AncestorsTest.test_root_has_none) ... ok
+test_goes_through_common_parent (test_graph.ShortestPathTest.test_goes_through_common_parent) ... ok
+test_matches_brute_force (test_graph.ShortestPathTest.test_matches_brute_force) ... ok
+test_no_path (test_graph.ShortestPathTest.test_no_path) ... ok
+test_same_commit (test_graph.ShortestPathTest.test_same_commit) ... ok
+test_tie_picks_smallest_text (test_graph.ShortestPathTest.test_tie_picks_smallest_text) ... ok
+test_branches (test_graph.TopologicalOrderTest.test_branches) ... ok
+test_empty (test_graph.TopologicalOrderTest.test_empty) ... ok
+test_stored_in_reverse (test_graph.TopologicalOrderTest.test_stored_in_reverse) ... ok
+test_two_parents (test_graph.TopologicalOrderTest.test_two_parents) ... ok
+test_two_roots (test_graph.TopologicalOrderTest.test_two_roots) ... ok
+test_author (test_inverted_index.InvertedIndexTest.test_author) ... ok
+test_found_right_after_commit (test_inverted_index.InvertedIndexTest.test_found_right_after_commit) ... ok
+test_keyword_ignores_case (test_inverted_index.InvertedIndexTest.test_keyword_ignores_case) ... ok
+test_repeated_word_is_listed_once (test_inverted_index.InvertedIndexTest.test_repeated_word_is_listed_once) ... ok
+test_result_is_a_copy (test_inverted_index.InvertedIndexTest.test_result_is_a_copy) ... ok
+test_several_words_must_all_match (test_inverted_index.InvertedIndexTest.test_several_words_must_all_match) ... ok
+test_whole_word_only (test_inverted_index.InvertedIndexTest.test_whole_word_only) ... ok
+test_blank_line_prints_nothing (test_main.CommandTest.test_blank_line_prints_nothing) ... ok
+test_command_ignores_case (test_main.CommandTest.test_command_ignores_case) ... ok
+test_commit_goes_to_switched_branch (test_main.CommandTest.test_commit_goes_to_switched_branch) ... ok
+test_error_messages (test_main.CommandTest.test_error_messages) ... ok
+test_init (test_main.CommandTest.test_init) ... ok
+test_log_sort_by_author (test_main.CommandTest.test_log_sort_by_author) ... ok
+test_merge_and_tie_path (test_main.CommandTest.test_merge_and_tie_path) ... ok
+test_path_and_ancestors (test_main.CommandTest.test_path_and_ancestors) ... ok
+test_search (test_main.CommandTest.test_search) ... ok
+test_prompt_error_and_quit (test_main.ReplTest.test_prompt_error_and_quit) ... ok
+test_commit_has_five_fields (test_repository.CommitStoreTest.test_commit_has_five_fields) ... ok
+test_hashes_are_unique (test_repository.CommitStoreTest.test_hashes_are_unique) ... ok
+test_parent_link_and_lookup (test_repository.CommitStoreTest.test_parent_link_and_lookup) ... ok
+test_parents_cannot_change (test_repository.CommitStoreTest.test_parents_cannot_change) ... ok
+test_unknown_commit (test_repository.CommitStoreTest.test_unknown_commit) ... ok
+test_unknown_parent_is_not_saved (test_repository.CommitStoreTest.test_unknown_parent_is_not_saved) ... ok
+test_branch_errors (test_repository.RepositoryTest.test_branch_errors) ... ok
+test_branch_without_commit_makes_second_root (test_repository.RepositoryTest.test_branch_without_commit_makes_second_root) ... ok
+test_commit_moves_only_current_branch (test_repository.RepositoryTest.test_commit_moves_only_current_branch) ... ok
+test_init_again_changes_only_user (test_repository.RepositoryTest.test_init_again_changes_only_user) ... ok
+test_init_sets_main_head_and_user (test_repository.RepositoryTest.test_init_sets_main_head_and_user) ... ok
+test_merge_has_two_parents (test_repository.RepositoryTest.test_merge_has_two_parents) ... ok
+test_nothing_to_merge (test_repository.RepositoryTest.test_nothing_to_merge) ... ok
+test_by_author_keeps_order_on_tie (test_sorting.SortingTest.test_by_author_keeps_order_on_tie) ... ok
+test_by_date (test_sorting.SortingTest.test_by_date) ... ok
+test_empty_and_single (test_sorting.SortingTest.test_empty_and_single) ... ok
+test_input_is_not_changed (test_sorting.SortingTest.test_input_is_not_changed) ... ok
+test_random_input_is_ordered_and_stable (test_sorting.SortingTest.test_random_input_is_ordered_and_stable) ... ok
+
+----------------------------------------------------------------------
+Ran 52 tests in 0.274s
+
+OK
+
+$ python main.py
+mini-git> diff samples/old.txt samples/new.txt
+  # 할 일
++ 디자인 확인하기
+  로그인 화면 만들기
+- 결제 연결하기
+  배포하기
++ 문서 쓰기
+mini-git> diff samples/old.txt none.txt
+Cannot read file: none.txt
+mini-git> exit
+

@@ -3,6 +3,7 @@
 import shlex
 import sys
 
+from diff import diff_lines
 from graph import ancestors, shortest_path, topological_order
 from repository import Repository, RepositoryError
 from sorting import merge_sort
@@ -109,6 +110,21 @@ def cmd_search(repo, args):
     return "\n".join(lines)
 
 
+def read_lines(path):
+    """텍스트 파일을 줄 목록으로 읽는다."""
+    try:
+        with open(path, encoding="utf-8") as file:
+            return file.read().splitlines()
+    except (OSError, ValueError):  # ValueError: UTF-8 텍스트가 아님
+        raise CommandError(f"Cannot read file: {path}") from None
+
+
+def cmd_diff(repo, args):
+    """DIFF <file1> <file2>"""
+    result = diff_lines(read_lines(args[0]), read_lines(args[1]))
+    return "\n".join(f"{mark} {line}" for mark, line in result)
+
+
 # 명령 이름 -> (실행 함수, 받을 수 있는 인자 개수)
 COMMANDS = {
     "INIT": (cmd_init, (1,)),
@@ -120,6 +136,7 @@ COMMANDS = {
     "PATH": (cmd_path, (2,)),
     "ANCESTORS": (cmd_ancestors, (1,)),
     "SEARCH": (cmd_search, (1,)),
+    "DIFF": (cmd_diff, (2,)),
 }
 
 
@@ -148,7 +165,7 @@ def execute(repo, line):
         function, arg_counts = COMMANDS[name.upper()]
         if len(args) not in arg_counts or not all(arg.strip() for arg in args):
             raise CommandError("Invalid args")
-        if repo.head is None and function is not cmd_init:
+        if repo.head is None and function not in (cmd_init, cmd_diff):
             raise CommandError("Not initialized")
         return function(repo, args)
     except (CommandError, RepositoryError) as error:

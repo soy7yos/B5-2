@@ -86,6 +86,7 @@ Found 2 commits:
 | `SEARCH <keyword>` | 메시지에 그 낱말이 든 커밋 |
 | `SEARCH --author=<name>` | 그 작성자의 커밋 |
 | `MERGE <branch_name>` (보너스) | 두 브랜치의 끝 커밋을 부모로 갖는 커밋을 만든다. 합칠 것이 없으면 `Nothing to merge.` |
+| `DIFF <file1> <file2>` (보너스) | 두 텍스트 파일을 줄 단위로 비교한다. `-` 삭제, `+` 추가, 표시 없음은 공통. `INIT` 없이도 된다. 예: `diff samples/old.txt samples/new.txt` |
 
 ### 에러
 
@@ -97,6 +98,7 @@ Found 2 commits:
 | 이미 있는 브랜치 | `Branch already exists: <name>` |
 | 없는 커밋 | `Unknown commit: <hash>` |
 | `INIT` 전에 다른 명령 | `Not initialized` |
+| `DIFF`가 파일을 못 읽음 | `Cannot read file: <path>` |
 
 ## 파일 구조
 
@@ -106,7 +108,9 @@ Found 2 commits:
 | `inverted_index.py` | 역색인 `keyword -> hash 목록`, `author -> hash 목록` |
 | `graph.py` | 탐색: 위상 정렬, BFS, 조상, 최단 경로 |
 | `sorting.py` | 병합 정렬 |
+| `diff.py` | LCS로 두 글의 줄 비교 (보너스) |
 | `main.py` | 입력 → 나누기 → 실행 → 출력 |
+| `samples/` | `DIFF` 시연용 파일 두 개 |
 | `test_*.py` | 파일별 테스트 |
 
 `graph.py`와 `sorting.py`는 명령이나 출력을 모른다. 커밋 표나 목록만 받아 결과를 돌려주므로 따로 테스트할 수 있다. docstring은 "무엇을 받아 무엇을 돌려주는지"를, 주석은 다른 방법이 있었는데 이렇게 고른 이유를 적는다.
@@ -130,6 +134,8 @@ Found 2 commits:
 **정렬 — 병합 정렬.** 평균과 최악이 모두 O(n log n)이고 안정 정렬이다. 비교할 값을 꺼내는 `key` 함수만 바꿔 날짜순과 작성자순을 처리한다. 둘 다 오름차순이고, 동률은 만든 순서다. 합칠 때 새 목록이 필요해 메모리를 O(n) 더 쓴다.
 
 **merge.** 현재 브랜치의 끝 커밋을 첫째 부모, 대상 브랜치의 끝 커밋을 둘째 부모로 적는다. 대상이 이미 현재 브랜치의 조상이거나 한쪽에 커밋이 없으면 만들지 않는다. 진짜 Git은 현재 브랜치가 대상의 조상일 때 커밋 없이 이름표만 옮기지만(fast-forward), 여기서는 부모가 둘인 커밋을 늘 만든다. merge가 생기면 최단 경로가 여럿일 수 있어 사전순 규칙이 화면에서 드러난다.
+
+**diff — LCS.** 두 파일에서 순서를 지키며 겹치는 가장 긴 줄 묶음의 길이를 표로 채우고, 그 표를 따라가며 공통·삭제·추가를 가른다. 앞에 한 줄이 끼어도 나머지를 공통으로 알아본다. 두 파일이 m줄, n줄이면 시간과 메모리가 O(m × n)이다.
 
 ## 확장 질문
 
@@ -163,3 +169,4 @@ Found 2 commits:
 | 날짜·작성자 정렬, 동률 순서 | `test_sorting.py` | `logs/step_6_sort.txt` |
 | 에러 문구, 전체 흐름 | `test_main.py` | `logs/step_7_errors.txt` |
 | 부모가 둘인 커밋, 같은 길이 경로 중 사전순 | `test_repository.py` · `test_main.py` | `logs/step_8_merge.txt` |
+| 추가·삭제·공통 줄 구분 | `test_diff.py` | `logs/step_9_diff.txt` |
