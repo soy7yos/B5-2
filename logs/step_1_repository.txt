@@ -1,0 +1,13 @@
+$ python -m unittest -v
+test_commit_has_five_fields (test_repository.CommitStoreTest.test_commit_has_five_fields) ... ok
+test_hashes_are_unique (test_repository.CommitStoreTest.test_hashes_are_unique) ... ok
+test_parent_link_and_lookup (test_repository.CommitStoreTest.test_parent_link_and_lookup) ... ok
+test_parents_cannot_change (test_repository.CommitStoreTest.test_parents_cannot_change) ... ok
+test_unknown_commit (test_repository.CommitStoreTest.test_unknown_commit) ... ok
+test_unknown_parent_is_not_saved (test_repository.CommitStoreTest.test_unknown_parent_is_not_saved) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
+
