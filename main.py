@@ -5,8 +5,15 @@ import sys
 
 from graph import ancestors, shortest_path, topological_order
 from repository import Repository, RepositoryError
+from sorting import merge_sort
 
 PROMPT = "mini-git> "
+
+# LOG --sort-by=<이름> -> 비교할 값을 꺼내는 함수
+SORT_KEYS = {
+    "date": lambda commit: commit.timestamp,
+    "author": lambda commit: commit.author,
+}
 
 
 class CommandError(Exception):
@@ -53,7 +60,12 @@ def format_log(repo, commits):
 
 
 def cmd_log(repo, args):
-    """LOG"""
+    """LOG 또는 LOG --sort-by=date|author"""
+    if args:
+        option, _, name = args[0].lower().partition("=")
+        if option != "--sort-by" or name not in SORT_KEYS:
+            raise CommandError("Invalid args")
+        return format_log(repo, merge_sort(list(repo.store.commits.values()), SORT_KEYS[name]))
     return format_log(repo, [repo.store.get(commit_hash) for commit_hash in topological_order(repo.store.commits)])
 
 
@@ -95,7 +107,7 @@ COMMANDS = {
     "BRANCH": (cmd_branch, (1,)),
     "SWITCH": (cmd_switch, (1,)),
     "COMMIT": (cmd_commit, (1,)),
-    "LOG": (cmd_log, (0,)),
+    "LOG": (cmd_log, (0, 1)),
     "PATH": (cmd_path, (2,)),
     "ANCESTORS": (cmd_ancestors, (1,)),
     "SEARCH": (cmd_search, (1,)),
