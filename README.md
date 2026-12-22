@@ -11,6 +11,7 @@ git clone https://github.com/soy7yos/B5-2.git
 cd B5-2
 python3 main.py            # 실행 (종료: exit 또는 quit)
 python3 -m unittest -v     # 전체 테스트
+python3 benchmark.py       # 정렬 속도 비교 (보너스)
 ```
 
 Windows에서는 `python3` 대신 `python`을 쓴다. 커밋은 메모리에만 있어서 프로그램을 끄면 사라진다.
@@ -107,9 +108,10 @@ Found 2 commits:
 | `repository.py` | `CommitStore`는 커밋 저장·조회, `Repository`는 브랜치·HEAD·사용자 |
 | `inverted_index.py` | 역색인 `keyword -> hash 목록`, `author -> hash 목록` |
 | `graph.py` | 탐색: 위상 정렬, BFS, 조상, 최단 경로 |
-| `sorting.py` | 병합 정렬 |
+| `sorting.py` | 병합 정렬, 속도 비교용 삽입 정렬 |
 | `diff.py` | LCS로 두 글의 줄 비교 (보너스) |
 | `main.py` | 입력 → 나누기 → 실행 → 출력 |
+| `benchmark.py` | 두 정렬의 실행 시간 표 (보너스) |
 | `samples/` | `DIFF` 시연용 파일 두 개 |
 | `test_*.py` | 파일별 테스트 |
 
@@ -136,6 +138,21 @@ Found 2 commits:
 **merge.** 현재 브랜치의 끝 커밋을 첫째 부모, 대상 브랜치의 끝 커밋을 둘째 부모로 적는다. 대상이 이미 현재 브랜치의 조상이거나 한쪽에 커밋이 없으면 만들지 않는다. 진짜 Git은 현재 브랜치가 대상의 조상일 때 커밋 없이 이름표만 옮기지만(fast-forward), 여기서는 부모가 둘인 커밋을 늘 만든다. merge가 생기면 최단 경로가 여럿일 수 있어 사전순 규칙이 화면에서 드러난다.
 
 **diff — LCS.** 두 파일에서 순서를 지키며 겹치는 가장 긴 줄 묶음의 길이를 표로 채우고, 그 표를 따라가며 공통·삭제·추가를 가른다. 앞에 한 줄이 끼어도 나머지를 공통으로 알아본다. 두 파일이 m줄, n줄이면 시간과 메모리가 O(m × n)이다.
+
+## 정렬 속도 비교 (보너스)
+
+`benchmark.py`가 병합 정렬과 삽입 정렬을 세 번씩 돌려 가장 짧은 시간을 적는다. Windows 11, Python 3.14.4에서 잰 값이고, 컴퓨터마다 다르다.
+
+| 크기 | 입력 | 병합 (ms) | 삽입 (ms) |
+| ---: | --- | ---: | ---: |
+| 100 | 무작위 | 0.13 | 0.27 |
+| 100 | 이미 정렬됨 | 0.10 | 0.01 |
+| 1000 | 무작위 | 1.93 | 26.87 |
+| 1000 | 이미 정렬됨 | 1.22 | 0.11 |
+| 5000 | 무작위 | 11.34 | 711.11 |
+| 5000 | 이미 정렬됨 | 6.81 | 0.54 |
+
+무작위 입력을 1000개에서 5000개로 5배 늘리면 병합은 약 6배, 삽입은 약 26배 걸린다. O(n log n)과 O(n²)의 차이다. 이미 정렬된 입력에서는 삽입이 더 빠르다. 옆 칸과 한 번씩만 견주고 끝나 O(n)이기 때문이다.
 
 ## 확장 질문
 
@@ -170,3 +187,4 @@ Found 2 commits:
 | 에러 문구, 전체 흐름 | `test_main.py` | `logs/step_7_errors.txt` |
 | 부모가 둘인 커밋, 같은 길이 경로 중 사전순 | `test_repository.py` · `test_main.py` | `logs/step_8_merge.txt` |
 | 추가·삭제·공통 줄 구분 | `test_diff.py` | `logs/step_9_diff.txt` |
+| 두 정렬의 결과와 실행 시간 | `test_sorting.py` | `logs/step_10_benchmark.txt` |

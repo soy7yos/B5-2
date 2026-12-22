@@ -23,3 +23,16 @@ def _merge(left, right, key):
             merged.append(left[i])
             i += 1
     return merged + left[i:] + right[j:]
+
+
+def insertion_sort(items, key):
+    """앞에서부터 한 장씩 제자리에 끼워 넣은 새 목록. 평균·최악 O(n^2), 안정 정렬. 속도 비교용이다."""
+    result = list(items)
+    for i in range(1, len(result)):
+        item = result[i]
+        j = i
+        while j > 0 and key(item) < key(result[j - 1]):
+            result[j] = result[j - 1]
+            j -= 1
+        result[j] = item
+    return result

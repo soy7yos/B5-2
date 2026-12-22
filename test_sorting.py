@@ -3,7 +3,7 @@ import unittest
 from datetime import datetime, timedelta
 
 from repository import Commit
-from sorting import merge_sort
+from sorting import insertion_sort, merge_sort
 
 
 def make_commit(number, author, minutes):
@@ -38,11 +38,12 @@ class SortingTest(unittest.TestCase):
         rng = random.Random(0)
         for size in range(60):
             items = [(rng.randint(0, 9), index) for index in range(size)]
-            result = merge_sort(items, lambda item: item[0])
-            self.assertEqual(set(result), set(items))
-            self.assertEqual(len(result), size)
-            # 값이 같으면 원래 번호가 커져야 하므로, 두 칸을 함께 견주면 정렬과 안정성이 한 번에 확인된다.
-            self.assertTrue(all(a < b for a, b in zip(result, result[1:])))
+            for sort in (merge_sort, insertion_sort):
+                result = sort(items, lambda item: item[0])
+                self.assertEqual(set(result), set(items))
+                self.assertEqual(len(result), size)
+                # 값이 같으면 원래 번호가 커져야 하므로, 두 칸을 함께 견주면 정렬과 안정성이 한 번에 확인된다.
+                self.assertTrue(all(a < b for a, b in zip(result, result[1:])))
 
 
 if __name__ == "__main__":
